@@ -93,4 +93,18 @@ class NeedoraFoundationTest {
         vm.toggleChecklistItem(firstId)
         assertEquals(0, vm.uiState.value.checkedItemCount)
     }
+
+    @Test
+    fun dashboardViewModel_acknowledgesAndRestoresAlerts() {
+        val vm = NeedoraDashboardViewModel()
+        val total = vm.uiState.value.alerts.size
+        val firstId = vm.uiState.value.alerts.first().id
+
+        vm.acknowledgeAlert(firstId)
+        assertEquals(total - 1, vm.uiState.value.activeAlerts.size)
+
+        vm.restoreAllAlerts()
+        assertEquals(total, vm.uiState.value.activeAlerts.size)
+        assertTrue(vm.uiState.value.preparednessResources.isNotEmpty())
+    }
 }

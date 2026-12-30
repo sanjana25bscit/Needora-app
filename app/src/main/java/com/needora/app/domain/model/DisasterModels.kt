@@ -76,3 +76,12 @@ data class ChecklistItem(
     val title: String,
     val isChecked: Boolean = false,
 )
+
+data class PreparednessResource(
+    val id: String,
+    val title: String,
+    val category: String,
+    val readTime: String,
+    val summary: String,
+    val actionSteps: List<String>,
+)

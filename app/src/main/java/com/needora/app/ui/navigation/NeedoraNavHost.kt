@@ -203,6 +203,12 @@ fun NeedoraNavHost(
                         onOpenResources = openResourcesWithCategory,
                         onOpenRequests = { navigateToTab(NeedoraDestination.REQUESTS) },
                         onOpenEmergency = { navigateToTab(NeedoraDestination.EMERGENCY) },
+                        userName = authSession.user?.fullName,
+                        onOpenAccount = {
+                            navController.navigate(NeedoraDestination.LOGOUT.route) {
+                                launchSingleTop = true
+                            }
+                        },
                     )
                 }
 

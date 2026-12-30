@@ -5,6 +5,7 @@ import com.needora.app.data.repository.SampleDisasterData
 import com.needora.app.domain.model.ChecklistItem
 import com.needora.app.domain.model.DisasterAlert
 import com.needora.app.domain.model.EmergencyContact
+import com.needora.app.domain.model.PreparednessResource
 import com.needora.app.domain.model.ReliefCategory
 import com.needora.app.domain.model.ReliefRequest
 import com.needora.app.domain.model.ReliefResource
@@ -18,13 +19,18 @@ import kotlinx.coroutines.flow.update
 
 data class NeedoraDashboardUiState(
     val alerts: List<DisasterAlert> = SampleDisasterData.alerts,
+    val acknowledgedAlertIds: Set<String> = emptySet(),
     val resources: List<ReliefResource> = SampleDisasterData.resources,
     val requests: List<ReliefRequest> = SampleDisasterData.initialRequests,
     val emergencyContacts: List<EmergencyContact> = SampleDisasterData.emergencyContacts,
     val checklist: List<ChecklistItem> = SampleDisasterData.safetyChecklist,
+    val preparednessResources: List<PreparednessResource> = SampleDisasterData.preparednessResources,
     val selectedCategory: ReliefCategory? = null,
     val resourceSearchQuery: String = "",
 ) {
+    val activeAlerts: List<DisasterAlert>
+        get() = alerts.filterNot { it.id in acknowledgedAlertIds }
+
     val openShelterCount: Int
         get() = resources.count {
             it.category == ReliefCategory.SHELTER && it.availability != ResourceAvailability.FULL
@@ -32,6 +38,9 @@ data class NeedoraDashboardUiState(
 
     val activeRequestCount: Int
         get() = requests.count { it.status != RequestStatus.RESOLVED }
+
+    val resolvedRequestCount: Int
+        get() = requests.count { it.status == RequestStatus.RESOLVED }
 
     val filteredResources: List<ReliefResource>
         get() = resources.filter { resource ->
@@ -46,6 +55,9 @@ data class NeedoraDashboardUiState(
 
     val checkedItemCount: Int
         get() = checklist.count { it.isChecked }
+
+    val preparednessProgress: Float
+        get() = if (checklist.isEmpty()) 0f else checkedItemCount.toFloat() / checklist.size
 }
 
 class NeedoraDashboardViewModel : ViewModel() {
@@ -53,6 +65,18 @@ class NeedoraDashboardViewModel : ViewModel() {
     val uiState: StateFlow<NeedoraDashboardUiState> = _uiState.asStateFlow()
 
     private var nextRequestNumber = 1043
+
+    fun acknowledgeAlert(alertId: String) {
+        _uiState.update { state ->
+            state.copy(acknowledgedAlertIds = state.acknowledgedAlertIds + alertId)
+        }
+    }
+
+    fun restoreAllAlerts() {
+        _uiState.update { state ->
+            state.copy(acknowledgedAlertIds = emptySet())
+        }
+    }
 
     fun selectCategory(category: ReliefCategory?) {
         _uiState.update { it.copy(selectedCategory = category) }

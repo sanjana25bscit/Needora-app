@@ -4,6 +4,7 @@ import com.needora.app.domain.model.AdvisoryLevel
 import com.needora.app.domain.model.ChecklistItem
 import com.needora.app.domain.model.DisasterAlert
 import com.needora.app.domain.model.EmergencyContact
+import com.needora.app.domain.model.PreparednessResource
 import com.needora.app.domain.model.ReliefCategory
 import com.needora.app.domain.model.ReliefRequest
 import com.needora.app.domain.model.ReliefResource
@@ -151,5 +152,60 @@ object SampleDisasterData {
         ChecklistItem("chk-4", "Family Plan", "Store important IDs in a waterproof pouch"),
         ChecklistItem("chk-5", "Family Plan", "Confirm nearest open shelter & meeting point"),
         ChecklistItem("chk-6", "Safety", "Keep phone charged and alerts enabled"),
+    )
+
+    val preparednessResources = listOf(
+        PreparednessResource(
+            id = "prep-1",
+            title = "72-Hour Emergency Kit",
+            category = "Supplies",
+            readTime = "3 min read",
+            summary = "Core essentials every household should pack before an evacuation.",
+            actionSteps = listOf(
+                "Pack at least 3 liters of drinking water per person per day.",
+                "Include ready-to-eat dry food, energy bars, and a manual opener.",
+                "Store a flashlight, spare batteries, power bank, and basic first-aid kit.",
+                "Add a 7-day supply of essential prescriptions and hygiene items.",
+            ),
+        ),
+        PreparednessResource(
+            id = "prep-2",
+            title = "Flood & Heavy Rain Safety",
+            category = "Prevention",
+            readTime = "2 min read",
+            summary = "Practical steps to stay safe during waterlogging and flash-flood watches.",
+            actionSteps = listOf(
+                "Never walk, swim, or drive through flooded streets or underpasses.",
+                "Move electronics, medicines, and important documents to upper shelves.",
+                "Turn off main electrical breakers if water enters ground-floor rooms.",
+                "Follow official advisories and head to higher ground early.",
+            ),
+        ),
+        PreparednessResource(
+            id = "prep-3",
+            title = "Family Evacuation Plan",
+            category = "Preparedness",
+            readTime = "3 min read",
+            summary = "Coordinate safe meeting points and emergency communication ahead of time.",
+            actionSteps = listOf(
+                "Choose one nearby meeting point and one outside the affected neighborhood.",
+                "Save emergency numbers (112, 1078, 108) on paper in your bag.",
+                "Keep photocopies of IDs and medical records in a waterproof pouch.",
+                "Check in with neighbors who are elderly or need mobility assistance.",
+            ),
+        ),
+        PreparednessResource(
+            id = "prep-4",
+            title = "Shelter Check-In Guide",
+            category = "Relief",
+            readTime = "2 min read",
+            summary = "What to bring and expect when arriving at a community relief shelter.",
+            actionSteps = listOf(
+                "Confirm open bed status on Needora Resources before traveling.",
+                "Carry basic clothing, personal medicines, and baby/elder care items.",
+                "Register your family headcount at the shelter intake desk.",
+                "Submit special medical or dietary needs as a High/Critical request.",
+            ),
+        ),
     )
 }
