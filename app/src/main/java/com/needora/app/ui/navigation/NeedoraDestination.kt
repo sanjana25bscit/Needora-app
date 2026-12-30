@@ -25,6 +25,18 @@ enum class NeedoraDestination(
         route = "onboarding",
         label = "Onboarding",
     ),
+    LOGIN(
+        route = "login",
+        label = "Sign In",
+    ),
+    REGISTER(
+        route = "register",
+        label = "Register",
+    ),
+    LOGOUT(
+        route = "logout",
+        label = "Account",
+    ),
     HOME(
         route = "home",
         label = "Home",

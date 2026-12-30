@@ -27,6 +27,9 @@ class NeedoraFoundationTest {
         assertEquals(4, NeedoraDestination.bottomNavItems.size)
         assertFalse(NeedoraDestination.bottomNavItems.contains(NeedoraDestination.SPLASH))
         assertFalse(NeedoraDestination.bottomNavItems.contains(NeedoraDestination.ONBOARDING))
+        assertFalse(NeedoraDestination.bottomNavItems.contains(NeedoraDestination.LOGIN))
+        assertFalse(NeedoraDestination.bottomNavItems.contains(NeedoraDestination.REGISTER))
+        assertFalse(NeedoraDestination.bottomNavItems.contains(NeedoraDestination.LOGOUT))
     }
 
     @Test

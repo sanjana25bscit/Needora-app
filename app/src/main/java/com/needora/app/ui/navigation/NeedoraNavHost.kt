@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -23,6 +24,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.needora.app.di.AppContainer
 import com.needora.app.domain.model.ReliefCategory
 import com.needora.app.ui.components.NeedoraBottomBar
+import com.needora.app.ui.screens.auth.AuthViewModel
+import com.needora.app.ui.screens.auth.LoginScreen
+import com.needora.app.ui.screens.auth.LogoutScreen
+import com.needora.app.ui.screens.auth.RegisterScreen
 import com.needora.app.ui.screens.emergency.EmergencyScreen
 import com.needora.app.ui.screens.home.HomeScreen
 import com.needora.app.ui.screens.onboarding.OnboardingScreen
@@ -41,16 +46,24 @@ fun NeedoraNavHost(
     appContainer: AppContainer,
 ) {
     val dashboardViewModel: NeedoraDashboardViewModel = viewModel()
+    val authViewModel: AuthViewModel = viewModel(
+        factory = AuthViewModel.provideFactory(appContainer.authRepository),
+    )
+    val authSession by authViewModel.sessionState.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = NeedoraDestination.bottomNavItems.any { it.route == currentRoute }
     val coroutineScope = rememberCoroutineScope()
 
     var hasCompletedOnboarding by remember { mutableStateOf<Boolean?>(null) }
+    var isInitiallyLoggedIn by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(appContainer) {
         hasCompletedOnboarding = appContainer.userPreferencesRepository.userPreferencesFlow
             .first()
             .hasCompletedOnboarding
+        isInitiallyLoggedIn = appContainer.authRepository.sessionFlow
+            .first()
+            .isLoggedIn
     }
 
     val navigateToTab: (NeedoraDestination) -> Unit = { destination ->
@@ -91,10 +104,10 @@ fun NeedoraNavHost(
                 ) {
                     SplashScreen(
                         onSplashFinished = {
-                            val destination = if (hasCompletedOnboarding == true) {
-                                NeedoraDestination.HOME.route
-                            } else {
-                                NeedoraDestination.ONBOARDING.route
+                            val destination = when {
+                                hasCompletedOnboarding != true -> NeedoraDestination.ONBOARDING.route
+                                isInitiallyLoggedIn == true || authSession.isLoggedIn -> NeedoraDestination.HOME.route
+                                else -> NeedoraDestination.LOGIN.route
                             }
                             navController.navigate(destination) {
                                 popUpTo(NeedoraDestination.SPLASH.route) { inclusive = true }
@@ -117,10 +130,63 @@ fun NeedoraNavHost(
                             if (navController.previousBackStackEntry?.destination?.route == NeedoraDestination.SETTINGS.route) {
                                 navController.popBackStack()
                             } else {
-                                navController.navigate(NeedoraDestination.HOME.route) {
+                                val nextRoute = if (isInitiallyLoggedIn == true || authSession.isLoggedIn) {
+                                    NeedoraDestination.HOME.route
+                                } else {
+                                    NeedoraDestination.LOGIN.route
+                                }
+                                navController.navigate(nextRoute) {
                                     popUpTo(NeedoraDestination.ONBOARDING.route) { inclusive = true }
                                     launchSingleTop = true
                                 }
+                            }
+                        },
+                    )
+                }
+
+                composable(route = NeedoraDestination.LOGIN.route) {
+                    LoginScreen(
+                        viewModel = authViewModel,
+                        onLoginSuccess = {
+                            isInitiallyLoggedIn = true
+                            navController.navigate(NeedoraDestination.HOME.route) {
+                                popUpTo(NeedoraDestination.LOGIN.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        },
+                        onNavigateToRegister = {
+                            navController.navigate(NeedoraDestination.REGISTER.route) {
+                                launchSingleTop = true
+                            }
+                        },
+                    )
+                }
+
+                composable(route = NeedoraDestination.REGISTER.route) {
+                    RegisterScreen(
+                        viewModel = authViewModel,
+                        onRegisterSuccess = {
+                            isInitiallyLoggedIn = true
+                            navController.navigate(NeedoraDestination.HOME.route) {
+                                popUpTo(NeedoraDestination.LOGIN.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        },
+                        onNavigateToLogin = {
+                            navController.popBackStack()
+                        },
+                    )
+                }
+
+                composable(route = NeedoraDestination.LOGOUT.route) {
+                    LogoutScreen(
+                        viewModel = authViewModel,
+                        onNavigateBack = { navController.popBackStack() },
+                        onLoggedOut = {
+                            isInitiallyLoggedIn = false
+                            navController.navigate(NeedoraDestination.LOGIN.route) {
+                                popUpTo(0) { inclusive = true }
+                                launchSingleTop = true
                             }
                         },
                     )
@@ -161,6 +227,13 @@ fun NeedoraNavHost(
                         onNavigateBack = { navController.popBackStack() },
                         onReplayOnboarding = {
                             navController.navigate(NeedoraDestination.ONBOARDING.route) {
+                                launchSingleTop = true
+                            }
+                        },
+                        currentUserName = authSession.user?.fullName,
+                        currentUserEmail = authSession.user?.email,
+                        onOpenAccountLogout = {
+                            navController.navigate(NeedoraDestination.LOGOUT.route) {
                                 launchSingleTop = true
                             }
                         },
