@@ -3,7 +3,19 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Shield silhouette -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M34,76V32h9.5l21,29.2V32H74v44h-9.2L43.5,46.4V76H34z" />
+        android:pathData="M54,20 L80,29 C81.5,53 73,72 54,84 C35,72 26.5,53 28,29 Z" />
+    <!-- Relief cross at top center -->
+    <path
+        android:fillColor="#1565C0"
+        android:pathData="M52,31 h4 v10 h-4 z M49,34 h10 v4 h-10 z" />
+    <!-- Bold stylized N -->
+    <path
+        android:strokeColor="#1565C0"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M43,66 L43,47 L65,66 L65,47" />
 </vector>

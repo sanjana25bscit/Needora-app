@@ -24,6 +24,7 @@ class NeedoraFoundationTest {
         val routes = NeedoraDestination.entries.map { it.route }
         assertEquals(routes.size, routes.toSet().size)
         assertEquals(4, NeedoraDestination.bottomNavItems.size)
+        assertFalse(NeedoraDestination.bottomNavItems.contains(NeedoraDestination.SPLASH))
     }
 
     @Test

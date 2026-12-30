@@ -1,11 +1,11 @@
 package com.needora.app.ui.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.filled.Emergency
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material.icons.outlined.Emergency
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocationOn
@@ -17,6 +17,10 @@ enum class NeedoraDestination(
     val selectedIcon: ImageVector? = null,
     val unselectedIcon: ImageVector? = null,
 ) {
+    SPLASH(
+        route = "splash",
+        label = "Splash",
+    ),
     HOME(
         route = "home",
         label = "Home",
@@ -32,8 +36,8 @@ enum class NeedoraDestination(
     REQUESTS(
         route = "requests",
         label = "Requests",
-        selectedIcon = Icons.Filled.Assignment,
-        unselectedIcon = Icons.Outlined.Assignment,
+        selectedIcon = Icons.AutoMirrored.Filled.Assignment,
+        unselectedIcon = Icons.AutoMirrored.Outlined.Assignment,
     ),
     EMERGENCY(
         route = "emergency",

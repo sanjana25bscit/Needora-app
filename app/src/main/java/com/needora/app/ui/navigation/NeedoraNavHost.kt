@@ -1,5 +1,8 @@
 package com.needora.app.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -21,6 +24,7 @@ import com.needora.app.ui.screens.requests.RequestsScreen
 import com.needora.app.ui.screens.resources.ResourcesScreen
 import com.needora.app.ui.screens.settings.SettingsScreen
 import com.needora.app.ui.screens.settings.SettingsViewModel
+import com.needora.app.ui.screens.splash.SplashScreen
 import com.needora.app.ui.viewmodel.NeedoraDashboardViewModel
 
 @Composable
@@ -61,8 +65,24 @@ fun NeedoraNavHost(
         Box(modifier = Modifier.padding(bottom = outerPadding.calculateBottomPadding())) {
             NavHost(
                 navController = navController,
-                startDestination = NeedoraDestination.HOME.route,
+                startDestination = NeedoraDestination.SPLASH.route,
+                enterTransition = { fadeIn(animationSpec = tween(320)) },
+                exitTransition = { fadeOut(animationSpec = tween(260)) },
             ) {
+                composable(
+                    route = NeedoraDestination.SPLASH.route,
+                    exitTransition = { fadeOut(animationSpec = tween(420)) },
+                ) {
+                    SplashScreen(
+                        onSplashFinished = {
+                            navController.navigate(NeedoraDestination.HOME.route) {
+                                popUpTo(NeedoraDestination.SPLASH.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        },
+                    )
+                }
+
                 composable(route = NeedoraDestination.HOME.route) {
                     HomeScreen(
                         viewModel = dashboardViewModel,
