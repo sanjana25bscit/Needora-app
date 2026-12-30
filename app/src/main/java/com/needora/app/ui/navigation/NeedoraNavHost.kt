@@ -1,45 +1,104 @@
 package com.needora.app.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.needora.app.di.AppContainer
+import com.needora.app.domain.model.ReliefCategory
+import com.needora.app.ui.components.NeedoraBottomBar
+import com.needora.app.ui.screens.emergency.EmergencyScreen
 import com.needora.app.ui.screens.home.HomeScreen
-import com.needora.app.ui.screens.home.HomeViewModel
+import com.needora.app.ui.screens.requests.RequestsScreen
+import com.needora.app.ui.screens.resources.ResourcesScreen
 import com.needora.app.ui.screens.settings.SettingsScreen
 import com.needora.app.ui.screens.settings.SettingsViewModel
+import com.needora.app.ui.viewmodel.NeedoraDashboardViewModel
 
 @Composable
 fun NeedoraNavHost(
     navController: NavHostController,
     appContainer: AppContainer,
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = NeedoraDestination.HOME.route,
-    ) {
-        composable(route = NeedoraDestination.HOME.route) {
-            val viewModel: HomeViewModel = viewModel()
-            HomeScreen(
-                viewModel = viewModel,
-                onOpenSettings = {
-                    navController.navigate(NeedoraDestination.SETTINGS.route) {
-                        launchSingleTop = true
-                    }
-                },
-            )
-        }
+    val dashboardViewModel: NeedoraDashboardViewModel = viewModel()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val showBottomBar = NeedoraDestination.bottomNavItems.any { it.route == currentRoute }
 
-        composable(route = NeedoraDestination.SETTINGS.route) {
-            val viewModel: SettingsViewModel = viewModel(
-                factory = SettingsViewModel.provideFactory(appContainer.userPreferencesRepository),
-            )
-            SettingsScreen(
-                viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() },
-            )
+    val navigateToTab: (NeedoraDestination) -> Unit = { destination ->
+        navController.navigate(destination.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    val openResourcesWithCategory: (ReliefCategory?) -> Unit = { category ->
+        dashboardViewModel.selectCategory(category)
+        navigateToTab(NeedoraDestination.RESOURCES)
+    }
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar) {
+                NeedoraBottomBar(
+                    currentRoute = currentRoute,
+                    onNavigate = navigateToTab,
+                )
+            }
+        },
+    ) { outerPadding ->
+        Box(modifier = Modifier.padding(bottom = outerPadding.calculateBottomPadding())) {
+            NavHost(
+                navController = navController,
+                startDestination = NeedoraDestination.HOME.route,
+            ) {
+                composable(route = NeedoraDestination.HOME.route) {
+                    HomeScreen(
+                        viewModel = dashboardViewModel,
+                        onOpenSettings = {
+                            navController.navigate(NeedoraDestination.SETTINGS.route) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onOpenResources = openResourcesWithCategory,
+                        onOpenRequests = { navigateToTab(NeedoraDestination.REQUESTS) },
+                        onOpenEmergency = { navigateToTab(NeedoraDestination.EMERGENCY) },
+                    )
+                }
+
+                composable(route = NeedoraDestination.RESOURCES.route) {
+                    ResourcesScreen(viewModel = dashboardViewModel)
+                }
+
+                composable(route = NeedoraDestination.REQUESTS.route) {
+                    RequestsScreen(viewModel = dashboardViewModel)
+                }
+
+                composable(route = NeedoraDestination.EMERGENCY.route) {
+                    EmergencyScreen(viewModel = dashboardViewModel)
+                }
+
+                composable(route = NeedoraDestination.SETTINGS.route) {
+                    val viewModel: SettingsViewModel = viewModel(
+                        factory = SettingsViewModel.provideFactory(appContainer.userPreferencesRepository),
+                    )
+                    SettingsScreen(
+                        viewModel = viewModel,
+                        onNavigateBack = { navController.popBackStack() },
+                    )
+                }
+            }
         }
     }
 }

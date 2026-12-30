@@ -1,20 +1,16 @@
 package com.needora.app
 
 import com.needora.app.data.preferences.ThemeMode
+import com.needora.app.domain.model.ReliefCategory
+import com.needora.app.domain.model.UrgencyLevel
 import com.needora.app.ui.navigation.NeedoraDestination
-import com.needora.app.ui.screens.home.HomeUiState
+import com.needora.app.ui.viewmodel.NeedoraDashboardViewModel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NeedoraFoundationTest {
-    @Test
-    fun homeUiState_usesExpectedDefaults() {
-        val state = HomeUiState()
-        assertEquals("Needora", state.appName)
-        assertEquals("com.needora.app", state.applicationId)
-        assertEquals("1.0.0", state.versionName)
-    }
-
     @Test
     fun themeMode_fromStoredValue_fallsBackToSystem() {
         assertEquals(ThemeMode.DARK, ThemeMode.fromStoredValue("dark"))
@@ -27,5 +23,58 @@ class NeedoraFoundationTest {
     fun navigationDestinations_haveUniqueRoutes() {
         val routes = NeedoraDestination.entries.map { it.route }
         assertEquals(routes.size, routes.toSet().size)
+        assertEquals(4, NeedoraDestination.bottomNavItems.size)
+    }
+
+    @Test
+    fun dashboardViewModel_filtersResourcesByCategoryAndQuery() {
+        val vm = NeedoraDashboardViewModel()
+        vm.selectCategory(ReliefCategory.SHELTER)
+        assertTrue(vm.uiState.value.filteredResources.all { it.category == ReliefCategory.SHELTER })
+
+        vm.updateResourceSearch("Westside")
+        assertEquals(1, vm.uiState.value.filteredResources.size)
+    }
+
+    @Test
+    fun dashboardViewModel_submitsValidReliefRequestAndRejectsBlank() {
+        val vm = NeedoraDashboardViewModel()
+        val initialCount = vm.uiState.value.requests.size
+
+        assertFalse(
+            vm.submitReliefRequest(
+                title = "  ",
+                category = ReliefCategory.FOOD_WATER,
+                location = "Zone A",
+                urgency = UrgencyLevel.HIGH,
+                details = "",
+            ),
+        )
+        assertEquals(initialCount, vm.uiState.value.requests.size)
+
+        assertTrue(
+            vm.submitReliefRequest(
+                title = "Water supply needed",
+                category = ReliefCategory.FOOD_WATER,
+                location = "Zone A",
+                urgency = UrgencyLevel.HIGH,
+                details = "Need 2 cases",
+            ),
+        )
+        assertEquals(initialCount + 1, vm.uiState.value.requests.size)
+        assertEquals("Water supply needed", vm.uiState.value.requests.first().title)
+    }
+
+    @Test
+    fun dashboardViewModel_togglesChecklistItem() {
+        val vm = NeedoraDashboardViewModel()
+        val firstId = vm.uiState.value.checklist.first().id
+        assertEquals(0, vm.uiState.value.checkedItemCount)
+
+        vm.toggleChecklistItem(firstId)
+        assertEquals(1, vm.uiState.value.checkedItemCount)
+
+        vm.toggleChecklistItem(firstId)
+        assertEquals(0, vm.uiState.value.checkedItemCount)
     }
 }
