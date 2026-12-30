@@ -7,7 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -20,12 +25,15 @@ import com.needora.app.domain.model.ReliefCategory
 import com.needora.app.ui.components.NeedoraBottomBar
 import com.needora.app.ui.screens.emergency.EmergencyScreen
 import com.needora.app.ui.screens.home.HomeScreen
+import com.needora.app.ui.screens.onboarding.OnboardingScreen
 import com.needora.app.ui.screens.requests.RequestsScreen
 import com.needora.app.ui.screens.resources.ResourcesScreen
 import com.needora.app.ui.screens.settings.SettingsScreen
 import com.needora.app.ui.screens.settings.SettingsViewModel
 import com.needora.app.ui.screens.splash.SplashScreen
 import com.needora.app.ui.viewmodel.NeedoraDashboardViewModel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 @Composable
 fun NeedoraNavHost(
@@ -36,6 +44,14 @@ fun NeedoraNavHost(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = NeedoraDestination.bottomNavItems.any { it.route == currentRoute }
+    val coroutineScope = rememberCoroutineScope()
+
+    var hasCompletedOnboarding by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(appContainer) {
+        hasCompletedOnboarding = appContainer.userPreferencesRepository.userPreferencesFlow
+            .first()
+            .hasCompletedOnboarding
+    }
 
     val navigateToTab: (NeedoraDestination) -> Unit = { destination ->
         navController.navigate(destination.route) {
@@ -75,9 +91,36 @@ fun NeedoraNavHost(
                 ) {
                     SplashScreen(
                         onSplashFinished = {
-                            navController.navigate(NeedoraDestination.HOME.route) {
+                            val destination = if (hasCompletedOnboarding == true) {
+                                NeedoraDestination.HOME.route
+                            } else {
+                                NeedoraDestination.ONBOARDING.route
+                            }
+                            navController.navigate(destination) {
                                 popUpTo(NeedoraDestination.SPLASH.route) { inclusive = true }
                                 launchSingleTop = true
+                            }
+                        },
+                    )
+                }
+
+                composable(
+                    route = NeedoraDestination.ONBOARDING.route,
+                    exitTransition = { fadeOut(animationSpec = tween(340)) },
+                ) {
+                    OnboardingScreen(
+                        onFinished = {
+                            hasCompletedOnboarding = true
+                            coroutineScope.launch {
+                                appContainer.userPreferencesRepository.setHasCompletedOnboarding(true)
+                            }
+                            if (navController.previousBackStackEntry?.destination?.route == NeedoraDestination.SETTINGS.route) {
+                                navController.popBackStack()
+                            } else {
+                                navController.navigate(NeedoraDestination.HOME.route) {
+                                    popUpTo(NeedoraDestination.ONBOARDING.route) { inclusive = true }
+                                    launchSingleTop = true
+                                }
                             }
                         },
                     )
@@ -116,6 +159,11 @@ fun NeedoraNavHost(
                     SettingsScreen(
                         viewModel = viewModel,
                         onNavigateBack = { navController.popBackStack() },
+                        onReplayOnboarding = {
+                            navController.navigate(NeedoraDestination.ONBOARDING.route) {
+                                launchSingleTop = true
+                            }
+                        },
                     )
                 }
             }

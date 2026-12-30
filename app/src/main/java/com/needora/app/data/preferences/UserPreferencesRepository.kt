@@ -29,12 +29,14 @@ enum class ThemeMode(val label: String) {
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val useDynamicColor: Boolean = false,
+    val hasCompletedOnboarding: Boolean = false,
 )
 
 class UserPreferencesRepository(private val context: Context) {
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
+        val HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("has_completed_onboarding")
     }
 
     val userPreferencesFlow: Flow<UserPreferences> =
@@ -42,6 +44,7 @@ class UserPreferencesRepository(private val context: Context) {
             UserPreferences(
                 themeMode = ThemeMode.fromStoredValue(prefs[Keys.THEME_MODE]),
                 useDynamicColor = prefs[Keys.USE_DYNAMIC_COLOR] ?: false,
+                hasCompletedOnboarding = prefs[Keys.HAS_COMPLETED_ONBOARDING] ?: false,
             )
         }
 
@@ -54,6 +57,12 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun setUseDynamicColor(enabled: Boolean) {
         context.needoraDataStore.edit { prefs ->
             prefs[Keys.USE_DYNAMIC_COLOR] = enabled
+        }
+    }
+
+    suspend fun setHasCompletedOnboarding(completed: Boolean) {
+        context.needoraDataStore.edit { prefs ->
+            prefs[Keys.HAS_COMPLETED_ONBOARDING] = completed
         }
     }
 }

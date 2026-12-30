@@ -8,6 +8,8 @@
     <string name="settings_theme_heading">Appearance</string>
     <string name="settings_dynamic_color_title">Dynamic color</string>
     <string name="settings_dynamic_color_subtitle">Match colors to your wallpaper (Android 12+)</string>
+    <string name="settings_replay_onboarding_title">View Onboarding Guide</string>
+    <string name="settings_replay_onboarding_subtitle">Review prevention, preparedness &amp; prioritization steps</string>
     <string name="nav_home">Home</string>
     <string name="nav_resources">Resources</string>
     <string name="nav_requests">Requests</string>

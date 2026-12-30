@@ -21,6 +21,10 @@ enum class NeedoraDestination(
         route = "splash",
         label = "Splash",
     ),
+    ONBOARDING(
+        route = "onboarding",
+        label = "Onboarding",
+    ),
     HOME(
         route = "home",
         label = "Home",

@@ -4,6 +4,7 @@ import com.needora.app.data.preferences.ThemeMode
 import com.needora.app.domain.model.ReliefCategory
 import com.needora.app.domain.model.UrgencyLevel
 import com.needora.app.ui.navigation.NeedoraDestination
+import com.needora.app.ui.screens.onboarding.NeedoraOnboardingContent
 import com.needora.app.ui.viewmodel.NeedoraDashboardViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,6 +26,17 @@ class NeedoraFoundationTest {
         assertEquals(routes.size, routes.toSet().size)
         assertEquals(4, NeedoraDestination.bottomNavItems.size)
         assertFalse(NeedoraDestination.bottomNavItems.contains(NeedoraDestination.SPLASH))
+        assertFalse(NeedoraDestination.bottomNavItems.contains(NeedoraDestination.ONBOARDING))
+    }
+
+    @Test
+    fun onboardingPages_coverPreventionPreparednessAndPrioritization() {
+        val pages = NeedoraOnboardingContent.pages
+        assertEquals(3, pages.size)
+        assertTrue(pages[0].stepLabel.contains("Prevention", ignoreCase = true))
+        assertTrue(pages[1].stepLabel.contains("Preparedness", ignoreCase = true))
+        assertTrue(pages[2].stepLabel.contains("Prioritization", ignoreCase = true))
+        assertTrue(pages.all { it.highlights.isNotEmpty() && it.title.isNotBlank() && it.subtitle.isNotBlank() })
     }
 
     @Test
