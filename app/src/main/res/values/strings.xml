@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Needora</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="title_settings">Settings</string>
+    <string name="settings_theme_heading">Appearance</string>
+    <string name="settings_dynamic_color_title">Dynamic color</string>
+    <string name="settings_dynamic_color_subtitle">Match colors to your wallpaper (Android 12+)</string>
+</resources>
